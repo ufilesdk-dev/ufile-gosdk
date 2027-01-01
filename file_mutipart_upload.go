@@ -292,6 +292,10 @@ func (u *UFileRequest) UploadPart(buf *bytes.Buffer, state *MultipartState, part
 	if err != nil {
 		return err
 	}
+	defer func() {
+		_, _ = io.Copy(io.Discard, resp.Body)
+		resp.Body.Close()
+	}()
 
 	if !VerifyHTTPCode(resp.StatusCode) {
 		err = u.responseParse(resp)
@@ -301,7 +305,6 @@ func (u *UFileRequest) UploadPart(buf *bytes.Buffer, state *MultipartState, part
 		return fmt.Errorf("Remote response code is %d - %s not 2xx call DumpResponse(true) show details",
 			resp.StatusCode, http.StatusText(resp.StatusCode))
 	}
-	defer resp.Body.Close()
 
 	etag := strings.Trim(resp.Header.Get("Etag"), "\"") //为保证线程安全，这里就不保留 lastResponse
 	if etag == "" {
@@ -334,6 +337,10 @@ func (u *UFileRequest) UploadPartCopy(state *MultipartState, partNumber int, sou
 	if err != nil {
 		return err
 	}
+	defer func() {
+		_, _ = io.Copy(io.Discard, resp.Body)
+		resp.Body.Close()
+	}()
 
 	if !VerifyHTTPCode(resp.StatusCode) {
 		err = u.responseParse(resp)
@@ -343,7 +350,6 @@ func (u *UFileRequest) UploadPartCopy(state *MultipartState, partNumber int, sou
 		return fmt.Errorf("Remote response code is %d - %s not 2xx call DumpResponse(true) show details",
 			resp.StatusCode, http.StatusText(resp.StatusCode))
 	}
-	defer resp.Body.Close()
 
 	etag := strings.Trim(resp.Header.Get("Etag"), "\"") //为保证线程安全，这里就不保留 lastResponse
 	if etag == "" {
